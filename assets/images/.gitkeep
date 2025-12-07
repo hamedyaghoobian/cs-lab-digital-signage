@@ -1,0 +1,10 @@
+# Place your images here!
+
+Drop your image files (JPG, PNG, GIF) into this folder and reference them in your slides.
+
+Example:
+```markdown
+![Lab Logo](assets/images/logo.png)
+```
+
+See `assets/README.md` for more information.

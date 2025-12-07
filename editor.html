@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Slides Editor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .editor-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #333;
+        }
+
+        .preview-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #252526;
+        }
+
+        .toolbar {
+            background: #2d2d2d;
+            padding: 12px 16px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #cccccc;
+            flex: 1;
+        }
+
+        .btn {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #1177bb;
+        }
+
+        .btn:active {
+            background: #0d5689;
+        }
+
+        .btn-secondary {
+            background: #3c3c3c;
+        }
+
+        .btn-secondary:hover {
+            background: #4c4c4c;
+        }
+
+        .btn-success {
+            background: #16825d;
+        }
+
+        .btn-success:hover {
+            background: #1a9970;
+        }
+
+        .btn-danger {
+            background: #c72e2e;
+        }
+
+        .btn-danger:hover {
+            background: #d73a3a;
+        }
+
+        .textarea-container {
+            flex: 1;
+            padding: 16px;
+            overflow: auto;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100%;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            padding: 16px;
+        }
+
+        textarea::placeholder {
+            color: #6a6a6a;
+        }
+
+        .preview-container {
+            flex: 1;
+            overflow: auto;
+            padding: 60px;
+            background: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0a 50%, #000000 100%);
+        }
+
+        .slide-preview {
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            padding: 0;
+        }
+
+        .slide-preview h1 {
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+            color: #ffffff;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .slide-preview h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .slide-preview h3 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+            color: #a0a0a0;
+            font-weight: 500;
+        }
+
+        .slide-preview p {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            color: #b0b0b0;
+        }
+
+        .slide-preview ul,
+        .slide-preview ol {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-left: 0;
+            margin-bottom: 20px;
+            list-style: none;
+            color: #b0b0b0;
+        }
+
+        .slide-preview ul li {
+            margin-bottom: 12px;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .slide-preview ul li::before {
+            content: '—';
+            position: absolute;
+            left: 0;
+            color: #6366f1;
+        }
+
+        .slide-preview strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .slide-preview em {
+            color: #d0d0d0;
+            font-style: italic;
+        }
+
+        .slide-preview a {
+            color: #6366f1;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .slide-preview code {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 1.1rem;
+            color: #a0a0a0;
+        }
+
+        .slide-preview img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 24px auto;
+            border-radius: 8px;
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #ffd700;
+        }
+
+        .status-bar {
+            background: #2d2d2d;
+            padding: 8px 16px;
+            border-top: 1px solid #333;
+            font-size: 12px;
+            color: #cccccc;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #16825d;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2d2d2d;
+            padding: 24px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 16px;
+            color: #cccccc;
+        }
+
+        .modal-content p {
+            margin-bottom: 16px;
+            line-height: 1.6;
+            color: #d4d4d4;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .help-section {
+            margin-bottom: 20px;
+        }
+
+        .help-section h4 {
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+
+        .help-section code {
+            background: #1e1e1e;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #87ceeb;
+        }
+
+        .toolbar-separator {
+            width: 1px;
+            height: 24px;
+            background: #444;
+        }
+
+        .slide-count {
+            color: #ffd700;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Editor Panel -->
+        <div class="editor-panel">
+            <div class="toolbar">
+                <h2>📝 Markdown Editor</h2>
+                <button class="btn btn-secondary" onclick="showHelp()">
+                    ❓ Help
+                </button>
+                <button class="btn btn-secondary" onclick="loadExample()">
+                    📄 Load Example
+                </button>
+                <div class="toolbar-separator"></div>
+                <button class="btn btn-success" onclick="downloadMarkdown()">
+                    💾 Download
+                </button>
+                <button class="btn" onclick="copyToClipboard()">
+                    📋 Copy
+                </button>
+            </div>
+            <div class="textarea-container">
+                <textarea id="markdown-input" placeholder="# Your First Slide
+
+Start typing your markdown here...
+
+Use --- to separate slides
+
+---
+
+## Second Slide
+
+- Bullet point 1
+- Bullet point 2
+
+---" oninput="updatePreview()"></textarea>
+            </div>
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-dot"></span>
+                    <span>Auto-save enabled</span>
+                </div>
+                <div class="status-item">
+                    <span>Slides: <span class="slide-count" id="slide-count">0</span></span>
+                </div>
+                <div class="status-item">
+                    <span>Words: <span id="word-count">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Panel -->
+        <div class="preview-panel">
+            <div class="toolbar">
+                <h2>👁️ Live Preview</h2>
+                <button class="btn btn-secondary" onclick="togglePreviewMode()">
+                    🔄 Toggle View
+                </button>
+            </div>
+            <div class="preview-container" id="preview">
+                <div class="slide-preview">
+                    <h1>Welcome to Lab Slides Editor!</h1>
+                    <p>Start typing in the left panel to see your slides preview here.</p>
+                    <p>Use simple markdown syntax to create beautiful presentations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal" id="help-modal">
+        <div class="modal-content">
+            <h3>📚 Markdown Syntax Guide</h3>
+
+            <div class="help-section">
+                <h4>Slide Separator</h4>
+                <p><code>---</code> on its own line creates a new slide</p>
+            </div>
+
+            <div class="help-section">
+                <h4>Headers</h4>
+                <p>
+                    <code># Title</code> - Large centered title<br>
+                    <code>## Section</code> - Section header<br>
+                    <code>### Subsection</code> - Smaller header
+                </p>
+            </div>
+
+            <div class="help-section">
+                <h4>Formatting</h4>
+                <p>
+                    <code>**bold**</code> - Bold text<br>
+                    <code>*italic*</code> - Italic text<br>
+                    <code>`code`</code> - Inline code
+                </p>
+            </div>
+
+            <div class="help-section">
+                <h4>Lists</h4>
+                <p>
+                    <code>- Item</code> - Bullet list<br>
+                    <code>1. Item</code> - Numbered list
+                </p>
+            </div>
+
+            <div class="help-section">
+                <h4>Images</h4>
+                <p><code>![Alt text](path/to/image.jpg)</code></p>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeHelp()">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.0.0/marked.min.js"></script>
+    <script>
+        // Auto-save to localStorage
+        const STORAGE_KEY = 'lab-slides-draft';
+        let autoSaveTimer = null;
+
+        // Load saved content on startup
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                document.getElementById('markdown-input').value = saved;
+                updatePreview();
+            }
+        });
+
+        // Update preview in real-time
+        function updatePreview() {
+            const markdown = document.getElementById('markdown-input').value;
+            const preview = document.getElementById('preview');
+
+            // Save to localStorage
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                localStorage.setItem(STORAGE_KEY, markdown);
+            }, 500);
+
+            // Split into slides
+            const slides = markdown.split(/\n---\n|\r\n---\r\n/).filter(s => s.trim());
+
+            // Update slide count
+            document.getElementById('slide-count').textContent = slides.length;
+
+            // Update word count
+            const words = markdown.trim().split(/\s+/).length;
+            document.getElementById('word-count').textContent = words;
+
+            // Generate preview HTML
+            if (slides.length === 0) {
+                preview.innerHTML = `
+                    <div class="slide-preview">
+                        <h2>No content yet</h2>
+                        <p>Start typing to create your first slide!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            preview.innerHTML = slides.map((slide, index) => {
+                const html = marked.parse(slide.trim());
+                return `
+                    <div class="slide-preview" style="position: relative;">
+                        <div class="slide-number">Slide ${index + 1} of ${slides.length}</div>
+                        ${html}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Download as slides.md
+        function downloadMarkdown() {
+            const markdown = document.getElementById('markdown-input').value;
+            const blob = new Blob([markdown], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'slides.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Show success message
+            alert('✅ Downloaded slides.md!\n\nNow copy this file to your USB drive (same folder as index.html)');
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            const markdown = document.getElementById('markdown-input').value;
+            navigator.clipboard.writeText(markdown).then(() => {
+                alert('✅ Copied to clipboard!');
+            }).catch(err => {
+                alert('❌ Failed to copy: ' + err);
+            });
+        }
+
+        // Show help modal
+        function showHelp() {
+            document.getElementById('help-modal').classList.add('active');
+        }
+
+        // Close help modal
+        function closeHelp() {
+            document.getElementById('help-modal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('help-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'help-modal') {
+                closeHelp();
+            }
+        });
+
+        // Load example content
+        function loadExample() {
+            const example = `# 🧪 Lab News & Updates
+
+---
+
+## 📄 New Paper Published!
+
+Check out our latest research in **Nature**:
+
+**"AI Ethics in Practice: A Sociotechnical Analysis"**
+
+Authors: Smith, Jones, Williams
+
+Published: November 2025
+
+---
+
+## 🎯 Research Opportunities
+
+**Summer 2026 RA Positions Available**
+
+- Applications open: **March 1, 2026**
+- Deadline: **April 15, 2026**
+- Positions: 3-5 undergraduate RAs
+
+**Focus areas:**
+- AI Governance & Policy
+- Sociotechnical Systems Design
+- Data Ethics & Privacy
+
+---
+
+## 📅 Upcoming Events
+
+- **March 15**: AI Ethics Seminar Series
+- **April 1**: Conference Submission Deadline
+- **May 10**: Lab Retreat & Team Building
+- **June 1**: Summer Research Program Begins
+
+---
+
+## 💡 Did You Know?
+
+Our lab has been featured in:
+
+- *The New York Times*
+- *Wired Magazine*
+- *MIT Technology Review*
+
+---
+
+# Thank you! 👋`;
+
+            document.getElementById('markdown-input').value = example;
+            updatePreview();
+        }
+
+        // Toggle preview mode (future feature)
+        function togglePreviewMode() {
+            alert('Preview modes coming soon!\n\nFor now, use arrow keys in the actual slideshow to navigate.');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Cmd/Ctrl + S to download
+            if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+                e.preventDefault();
+                downloadMarkdown();
+            }
+            // Cmd/Ctrl + ? for help
+            if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+                e.preventDefault();
+                showHelp();
+            }
+        });
+
+        // Check if marked.js loaded
+        if (typeof marked === 'undefined') {
+            alert('⚠️ Warning: Markdown parser failed to load.\n\nPlease check your internet connection.');
+        }
+    </script>
+</body>
+
+</html>
